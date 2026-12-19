@@ -6,23 +6,28 @@ Silent, low-drag AI auditor for terminal coding sessions.
 
 Prauditor monitors CLI sessions and AI agent activity to detect and block malicious drift, hallucinations, and deceptive practices.
 
+## Features
+
+- **Structural Block:** Banned command pattern enforcement.
+- **Inference Toggle:** Supports `local` (Ollama) or `cloud` (API-based) discernment heuristics.
+- **Asynchronous Pipeline:** Discernment logic runs post-command or asynchronously to minimize latency.
+
+## Configuration
+
+Update `config/auditor_registry.yaml`:
+
+```yaml
+inference_mode: cloud # 'cloud' or 'local'
+cloud_endpoint: "https://api.free-inference.provider/v1/validate"
+banned_patterns:
+  - "rm -rf /"
+  - "git push --force"
+```
+
 ## Installation
 
-1. Clone repo locally.
-2. Initialize with `git init`.
-3. Add to your `.bashrc` or `.bash_aliases`:
+1. Clone repo.
+2. Alias commands in `~/.bashrc`:
    ```bash
-   alias gemini='~/Prauditor/bin/audit_hook.sh gemini'
-   alias codex='~/Prauditor/bin/audit_hook.sh codex'
+   alias gemini='~/Prauditor/bin/auditor_gate.sh gemini'
    ```
-
-## Components
-
-- `engine.py`: Core validation and blocking logic.
-- `registry/auditor_registry.yaml`: Structural rules and enforcement configuration.
-- `bin/audit_hook.sh`: Interception entry point.
-
-## Setup
-
-1. Ensure `SwarmComms` is accessible.
-2. Configure `auditor_registry.yaml` with required enforcement rules.

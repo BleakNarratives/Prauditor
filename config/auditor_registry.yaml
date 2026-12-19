@@ -11,3 +11,9 @@ registry:
   thresholds:
     latency_ms: 100
     risk_level: high
+  banned_patterns:
+    - "rm -rf /"
+    - "git push --force"
+    - "rm -rf ~/*"
+    - "chmod 777"
+    - "dd if=/dev/zero"

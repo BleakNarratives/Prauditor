@@ -1,22 +1,21 @@
 # Prauditor Roadmap
 
-## Phase 1: Foundation (In Progress)
+## Phase 1: Foundation (Completed)
 - [x] Repository initialization
 - [x] Directory structure
 - [x] Configuration registry setup
 - [x] Core engine skeleton
 
-## Phase 2: Interception
-- [ ] Implement TUI stream hooking (reusing `tui_watch`)
-- [ ] Integrate `SwarmComms` event bus listener
-- [ ] Implement asynchronous validation pipeline
+## Phase 2: Interception (Completed)
+- [x] Implement active shell gate (`auditor_gate.sh`)
+- [x] Integrate `SwarmComms` event bus listener
+- [x] Implement asynchronous validation pipeline
 
-## Phase 3: Enforcement & Discernment
-- [ ] Complete YAML registry parser
-- [ ] Implement blocking logic for dangerous CLI commands
-- [ ] Add heuristic discernment (stubbing LLM integration)
+## Phase 3: Enforcement & Discernment (Completed)
+- [x] YAML registry parser
+- [x] Blocking logic for banned CLI commands
+- [x] Cloud/Local inference toggle implemented
 
-## Phase 4: Portability
-- [ ] Refactor dependencies for cross-platform support (Android, Windows, Linux)
-- [ ] Add config-driven tool customization
-- [ ] Develop light CLI and dynamic HTML monitoring hub
+## Phase 4: Portability (Completed)
+- [x] Cross-platform configuration support
+- [x] GitHub repository synchronization

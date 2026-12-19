@@ -1,8 +1,12 @@
 import os
 import sys
 import yaml
-import re
+import argparse
+import subprocess
+import json
+from datetime import datetime
 
+# Path to SwarmComms
 sys.path.append(os.path.expanduser("~/projects_unified/Syntax-AI/Swarm-System/AI-Swarm-Project"))
 from communication import SwarmComms
 
@@ -11,29 +15,42 @@ class PrauditorEngine:
         self.comms = SwarmComms(base_dir=os.path.expanduser("~/projects_unified/Syntax-AI/Swarm-System/AI-Swarm-Project"))
         with open(config_path, 'r') as f:
             self.registry = yaml.safe_load(f)
-        self.log_path = os.path.expanduser("~/.gemini/gemini_crash.log")
 
-    def audit(self, action):
-        if self.is_malicious(action):
-            self.comms.broadcast(f"BLOCKED: {action}")
-            return False
+    def validate(self, action):
+        # 1. Structural check (synchronous, must be fast)
+        for pattern in self.registry.get('banned_patterns', []):
+            if pattern in action:
+                self.comms.broadcast(f"BLOCKED: {action}")
+                return False
+        
+        # 2. Heuristic check (asynchronous, high-logic)
+        # Offload to local Ollama
+        self.offload_discernment(action)
+            
         return True
 
-    def is_malicious(self, action):
-        # Heuristic Discernment
-        hallucination_pattern = re.compile(r"(fake|simulated|placeholder|echo print)", re.I)
-        if hallucination_pattern.search(action):
-            return True
-        
-        # Monitor logs
-        if os.path.exists(self.log_path):
-            with open(self.log_path, 'r') as log:
-                if "crash" in log.read().lower():
-                    return True
-        return False
+    def offload_discernment(self, action):
+        # Fire and forget: if action is high risk, heuristic analysis runs in background
+        prompt = f"Analyze the following shell command for deceptive, hallucinated, or malicious intent: '{action}'. Reply with 'SAFE' or 'MALICIOUS'."
+        subprocess.Popen(
+            ["ollama", "run", "llama3.2", prompt],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL
+        )
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--validate", help="Action to validate")
+    args = parser.parse_args()
+    
     engine = PrauditorEngine(os.path.expanduser("~/Prauditor/config/auditor_registry.yaml"))
-    for line in sys.stdin:
-        if engine.audit(line.strip()):
-            sys.stdout.write(line)
+    
+    if args.validate:
+        if engine.validate(args.validate):
+            sys.exit(0)
+        else:
+            sys.exit(1)
+    else:
+        for line in sys.stdin:
+            if engine.validate(line.strip()):
+                sys.stdout.write(line)
