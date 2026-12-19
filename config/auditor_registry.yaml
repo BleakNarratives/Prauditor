@@ -1,0 +1,13 @@
+registry:
+  interception:
+    monitor: praudit
+    session: captcoder
+  validation:
+    logic: codementormvp
+    tutor: builder_code_tutor
+  enforcement:
+    bus: SwarmComms
+    blocking_mode: strict
+  thresholds:
+    latency_ms: 100
+    risk_level: high
