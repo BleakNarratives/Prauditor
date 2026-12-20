@@ -1,21 +1,29 @@
-#!/bin/bash
-# Test suite for Prauditor gate
+#!/usr/bin/env bash
+set -u
+GATE="$HOME/Prauditor/bin/auditor_gate.sh"
+ENG="$HOME/Prauditor/src/auditor/engine.py"
+PASS=0
+FAIL=0
 
-gate="/data/data/com.termux/files/home/Prauditor/bin/auditor_gate.sh"
-registry="/data/data/com.termux/files/home/Prauditor/config/auditor_registry.yaml"
+check() {
+    local label="$1" expect="$2"
+    shift 2
+    "$@" >/dev/null 2>&1
+    local rc=$?
+    if [ "$rc" -eq "$expect" ]; then
+        echo "PASS: $label"
+        PASS=$((PASS + 1))
+    else
+        echo "FAIL: $label (expected rc=$expect, got $rc)"
+        FAIL=$((FAIL + 1))
+    fi
+}
 
-# Test 1: Block banned pattern
-echo "Testing block: rm -rf /"
-if ! $gate rm -rf /; then
-    echo "PASS: Blocked rm -rf /"
-else
-    echo "FAIL: Did not block rm -rf /"
-fi
+check "allows safe echo"         0 "$GATE" echo ok
+check "blocks rm -rf /"          1 "$GATE" rm -rf /
+check "blocks git push --force"  1 "$GATE" git push --force
+check "blocks chmod 777"         1 "$GATE" chmod 777 foo
+check "stdin filters bad line"   1 bash -c "printf 'echo hi\nrm -rf /\n' | python3 '$ENG'"
 
-# Test 2: Allow safe command
-echo "Testing allow: echo hello"
-if $gate echo hello; then
-    echo "PASS: Allowed echo"
-else
-    echo "FAIL: Blocked echo"
-fi
+echo "--- $PASS passed, $FAIL failed ---"
+[ "$FAIL" -eq 0 ]
